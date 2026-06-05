@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { DownloadCloud, Loader2, Link as LinkIcon, PlaySquare, Image as ImageIcon, FileWarning, ExternalLink } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
-import { DownloadStatus } from "@workspace/api-client-react/src/generated/api.schemas";
+import { DownloadStatus } from "@workspace/api-client-react";
 
 function DownloadItem({ id }: { id: string }) {
   const { data: download } = useGetDownload(id, {
