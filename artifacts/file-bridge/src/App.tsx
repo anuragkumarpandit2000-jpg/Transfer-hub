@@ -8,6 +8,7 @@ import Layout from "@/components/layout";
 import Transfer from "@/pages/transfer";
 import Downloader from "@/pages/downloader";
 import VideoEnhance from "@/pages/video-enhance";
+import AudioStudio from "@/pages/audio-studio";
 
 const queryClient = new QueryClient();
 
@@ -18,6 +19,7 @@ function Router() {
         <Route path="/" component={Transfer} />
         <Route path="/downloader" component={Downloader} />
         <Route path="/video-enhance" component={VideoEnhance} />
+        <Route path="/audio-studio" component={AudioStudio} />
         <Route component={NotFound} />
       </Switch>
     </Layout>

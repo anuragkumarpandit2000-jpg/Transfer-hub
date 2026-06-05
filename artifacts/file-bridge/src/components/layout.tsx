@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Send, DownloadCloud, Sparkles } from "lucide-react";
+import { Send, DownloadCloud, Sparkles, Mic2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
@@ -46,6 +46,16 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               >
                 <Sparkles className="h-3.5 w-3.5" />
                 Video Enhance
+              </Link>
+              <Link
+                href="/audio-studio"
+                className={cn(
+                  "transition-colors hover:text-foreground/80 flex items-center gap-1.5",
+                  location === "/audio-studio" ? "text-primary font-semibold" : "text-foreground/60"
+                )}
+              >
+                <Mic2 className="h-3.5 w-3.5" />
+                Audio Studio
               </Link>
             </nav>
           </div>
