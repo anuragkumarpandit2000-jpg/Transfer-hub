@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "FileBridge"
+version = "1.0.0"
+id = "artifacts/file-bridge"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 20990
+
+[services.development]
+run = "pnpm --filter @workspace/file-bridge run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/file-bridge", "run", "build" ]
+publicDir = "artifacts/file-bridge/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "20990"
+BASE_PATH = "/"
