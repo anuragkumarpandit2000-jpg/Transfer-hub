@@ -1,20 +1,23 @@
 import { useState, useEffect, useRef, useCallback } from "react";
+import { useLocation } from "wouter";
 import { useCreateSession, useGetSession, getGetSessionQueryKey } from "@workspace/api-client-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { QRCodeSVG } from "qrcode.react";
-import { Loader2, MonitorSmartphone, UploadCloud, XCircle, File as FileIcon, Download, Sparkles, ArrowDownToLine } from "lucide-react";
+import { Loader2, MonitorSmartphone, UploadCloud, XCircle, File as FileIcon, Download, Sparkles, ArrowDownToLine, Video } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useDropzone } from "react-dropzone";
 import { Progress } from "@/components/ui/progress";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
+import { setPendingVideoFile } from "@/lib/video-transfer";
 
 type TransferStatus = {
   fileName: string;
   progress: number;
   status: "uploading" | "completed" | "error";
   isImage?: boolean;
+  isVideo?: boolean;
   objectUrl?: string;
   mimeType?: string;
   direction: "sent" | "received";
@@ -48,7 +51,13 @@ function isImageType(name: string, mimeType?: string) {
   return /\.(jpe?g|png|webp|gif|bmp|tiff?)$/i.test(name);
 }
 
+function isVideoType(name: string, mimeType?: string) {
+  if (mimeType && mimeType.startsWith("video/")) return true;
+  return /\.(mp4|mov|avi|mkv|webm)$/i.test(name);
+}
+
 export default function Transfer() {
+  const [, setLocation] = useLocation();
   const [sessionCode, setSessionCode] = useState<string | null>(null);
   const [transfers, setTransfers] = useState<Record<string, TransferStatus>>({});
   const [enhanceDialog, setEnhanceDialog] = useState<{ key: string; transfer: TransferStatus } | null>(null);
@@ -103,6 +112,7 @@ export default function Transfer() {
           const blob = new Blob([bytes], { type: mimeType ?? "application/octet-stream" });
           const objectUrl = URL.createObjectURL(blob);
           const imgFlag = isImageType(fileName, mimeType);
+          const vidFlag = isVideoType(fileName, mimeType);
 
           setTransfers((prev) => ({
             ...prev,
@@ -111,6 +121,7 @@ export default function Transfer() {
               progress: 100,
               status: "completed",
               isImage: imgFlag,
+              isVideo: vidFlag,
               objectUrl,
               mimeType,
               direction: "received",
@@ -151,10 +162,11 @@ export default function Transfer() {
             JSON.stringify({ type: "file", fileName: file.name, fileSize: file.size, mimeType: file.type, data: base64 })
           );
           const imgFlag = isImageType(file.name, file.type);
+          const vidFlag = isVideoType(file.name, file.type);
           const objectUrl = URL.createObjectURL(file);
           setTransfers((prev) => ({
             ...prev,
-            [key]: { fileName: file.name, progress: 100, status: "completed", isImage: imgFlag, objectUrl, mimeType: file.type, direction: "sent" },
+            [key]: { fileName: file.name, progress: 100, status: "completed", isImage: imgFlag, isVideo: vidFlag, objectUrl, mimeType: file.type, direction: "sent" },
           }));
         };
         reader.onerror = () => {
@@ -350,6 +362,26 @@ export default function Transfer() {
                               onClick={() => openEnhance(key, transfer)}
                             >
                               <Sparkles className="h-4 w-4 text-primary" />
+                            </Button>
+                          )}
+                          {transfer.status === "completed" && transfer.isVideo && transfer.objectUrl && (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              data-testid={`button-enhance-video-${key}`}
+                              title="Enhance video"
+                              onClick={async () => {
+                                try {
+                                  const blob = await fetch(transfer.objectUrl!).then(r => r.blob());
+                                  const file = new File([blob], transfer.fileName, { type: transfer.mimeType || 'video/mp4' });
+                                  setPendingVideoFile(file);
+                                  setLocation("/video-enhance");
+                                } catch (e) {
+                                  toast({ title: "Failed to load video", variant: "destructive" });
+                                }
+                              }}
+                            >
+                              <Video className="h-4 w-4 text-primary" />
                             </Button>
                           )}
                           {transfer.status === "uploading" && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}

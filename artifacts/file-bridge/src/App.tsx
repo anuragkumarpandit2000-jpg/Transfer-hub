@@ -7,6 +7,7 @@ import NotFound from "@/pages/not-found";
 import Layout from "@/components/layout";
 import Transfer from "@/pages/transfer";
 import Downloader from "@/pages/downloader";
+import VideoEnhance from "@/pages/video-enhance";
 
 const queryClient = new QueryClient();
 
@@ -16,6 +17,7 @@ function Router() {
       <Switch>
         <Route path="/" component={Transfer} />
         <Route path="/downloader" component={Downloader} />
+        <Route path="/video-enhance" component={VideoEnhance} />
         <Route component={NotFound} />
       </Switch>
     </Layout>

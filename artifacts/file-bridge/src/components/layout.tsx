@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Send, DownloadCloud } from "lucide-react";
+import { Send, DownloadCloud, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
@@ -36,6 +36,16 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 )}
               >
                 Downloader
+              </Link>
+              <Link
+                href="/video-enhance"
+                className={cn(
+                  "transition-colors hover:text-foreground/80 flex items-center gap-1.5",
+                  location === "/video-enhance" ? "text-primary font-semibold" : "text-foreground/60"
+                )}
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                Video Enhance
               </Link>
             </nav>
           </div>
